@@ -1,0 +1,40 @@
+# nfpm config for the deb and rpm packages. scripts/agent_release.sh runs nfpm from the agent folder and sets the
+# version, the architecture, the binary and the packaged unit (the systemd unit with ExecStart=/usr/bin/auditward-agent).
+name: auditward-agent
+arch: ${GOARCH}
+platform: linux
+version: ${AGENT_VERSION}
+release: 1
+section: admin
+priority: optional
+maintainer: AuditWard <noreply@auditward.com>
+vendor: AuditWard
+homepage: https://github.com/AuditWard/auditward-agent
+license: Apache-2.0
+description: |-
+  AuditWard host agent.
+  Reports the server's installed packages and listening services to AuditWard and watches for a few attacker
+  behaviors with eBPF. It reads only and changes nothing on the host.
+contents:
+  - src: ${AGENT_BINARY}
+    dst: /usr/bin/auditward-agent
+    expand: true
+    file_info:
+      mode: 0755
+  - src: ${AGENT_PACKAGE_UNIT}
+    dst: /usr/lib/systemd/system/auditward-agent.service
+    expand: true
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/doc/auditward-agent/copyright
+    file_info:
+      mode: 0644
+scripts:
+  preinstall: packaging/scripts/preinstall.sh
+  postinstall: packaging/scripts/postinstall.sh
+  preremove: packaging/scripts/preremove.sh
+  postremove: packaging/scripts/postremove.sh
+rpm:
+  signature:
+    key_file: ${AGENT_RPM_KEY_FILE}
