@@ -180,11 +180,11 @@ func (a *Agent) features(ctx context.Context) (Features, bool) {
 	if err != nil {
 		a.Log.Warn("The eBPF feature check failed", "error", err)
 	}
-	a.Log.Info("Probed the kernel for eBPF features", "btf", found.BTF, "ringbuf", found.Ringbuf, "reason", found.Reason)
 	sensing := false
 	if found.BTF && found.Ringbuf && a.Sensor != nil {
 		found.Reason, sensing = a.startSensor(ctx, found.Reason)
 	}
+	a.Log.Info("Probed the kernel for eBPF features", "btf", found.BTF, "ringbuf", found.Ringbuf, "reason", found.Reason)
 	if a.DropCapabilities != nil {
 		if err := a.DropCapabilities(); err != nil {
 			a.Log.Warn("Could not give up the eBPF capabilities. The agent keeps running with them.", "error", err)
