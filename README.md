@@ -1,6 +1,21 @@
 # AuditWard agent
 
-The AuditWard agent runs on a Linux server and tells AuditWard which operating system packages are installed on it, so AuditWard can match them against known vulnerabilities. It is a single static binary for x86_64 and arm64 with no dependencies outside the Go standard library.
+The AuditWard agent runs on a Linux server and tells AuditWard which operating system packages are installed on it, so AuditWard can match them against known vulnerabilities. It is a single static binary for x86_64 and arm64 that needs no other library on the server.
+
+## Download
+
+The [latest release](https://github.com/AuditWard/auditward-agent/releases/latest) has every file, with the commands to install and verify it.
+
+| What | Where |
+|---|---|
+| Install script | [install.sh](https://github.com/AuditWard/auditward-agent/releases/latest/download/install.sh), see [Setup](#setup) |
+| Binary for x86_64 | [auditward-agent-linux-amd64](https://github.com/AuditWard/auditward-agent/releases/latest/download/auditward-agent-linux-amd64) |
+| Binary for arm64 | [auditward-agent-linux-arm64](https://github.com/AuditWard/auditward-agent/releases/latest/download/auditward-agent-linux-arm64) |
+| deb and rpm packages | on the [release page](https://github.com/AuditWard/auditward-agent/releases/latest), for both CPUs |
+| apt repository | `https://auditward.github.io/auditward-agent/apt`, suite `stable`, component `main` |
+| yum repository | `https://auditward.github.io/auditward-agent/yum/x86_64` and `https://auditward.github.io/auditward-agent/yum/aarch64` |
+
+Both repositories are signed with the key named under [Setup](#with-installsh). A package does not start the agent. Put the enrollment token in `/etc/auditward-agent/enrollment-token` first, as a file with mode 0600 that belongs to the user `auditward-agent`, then run `sudo systemctl enable --now auditward-agent`.
 
 ## What it sends
 
@@ -144,7 +159,7 @@ If the host was removed in AuditWard or its credential revoked, the agent logs t
 
 ## Building
 
-You need Go 1.24 or later.
+You need Go 1.25 or later.
 
 ```
 go test ./...
