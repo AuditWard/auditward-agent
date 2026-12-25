@@ -14,6 +14,12 @@
 # OpenPGP signature against the release key below and that it is for the version below, checks the binary and the
 # unit against it, and installs nothing unless every check passes.
 #
+#   sudo sh install.sh --uninstall
+#
+# stops the agent and removes everything this script installed, without using the network. It ends with 0 when the
+# agent is gone, 1 when something failed, 2 for an argument it does not know, and 3 when the agent came from the deb
+# or rpm package: then it changes nothing and prints the command to use.
+#
 # AUDITWARD_DRY_RUN=1 with AUDITWARD_ROOT=<dir> writes the files under <dir> and prints the commands that need root
 # (useradd, chown, systemctl) instead of running them. Only a dry run honours AUDITWARD_TEST_ALLOW_HTTP=1, which lets
 # the tests download from a plain http server.
@@ -43,6 +49,7 @@ ENV_PATH="$CONFIG_DIR/environment"
 BIN_PATH="/usr/local/bin/auditward-agent"
 UNIT_NAME="auditward-agent.service"
 UNIT_PATH="/etc/systemd/system/$UNIT_NAME"
+ENABLED_LINK="/etc/systemd/system/multi-user.target.wants/$UNIT_NAME"
 PROXY="${HTTPS_PROXY:-${https_proxy:-}}"
 NOPROXY="${NO_PROXY:-${no_proxy:-}}"
 NEWLINE='
@@ -60,6 +67,69 @@ run() {
 		"$@"
 	fi
 }
+
+use_package_manager() {
+	printf 'install.sh: the agent was installed from a package, so nothing was changed. Remove it with: %s\n' "$1" >&2
+	exit 3
+}
+
+has_systemd() {
+	[ -n "$DRY_RUN" ] && return 0
+	command -v systemctl >/dev/null 2>&1 && [ "$(systemctl is-system-running 2>/dev/null)" != "offline" ]
+}
+
+uninstall() {
+	if [ -z "$DRY_RUN" ] && [ "$(id -u)" != "0" ]; then
+		fail "run this script as root"
+	fi
+	if [ -n "$DRY_RUN" ] && [ -z "$ROOT" ]; then
+		fail "a dry run of --uninstall needs AUDITWARD_ROOT, or it would remove the real files"
+	fi
+	case "$(dpkg-query -W -f '${db:Status-Status}' auditward-agent 2>/dev/null || true)" in
+	"" | not-installed | config-files) ;;
+	*) use_package_manager "sudo apt purge auditward-agent" ;;
+	esac
+	if rpm -q auditward-agent >/dev/null 2>&1; then
+		use_package_manager "sudo dnf remove auditward-agent"
+	fi
+
+	if has_systemd; then
+		stopped=0
+		run systemctl stop "$UNIT_NAME" 2>/dev/null || stopped=$?
+		# systemctl stop answers 5 for a unit that is not loaded, so there is nothing to stop.
+		case "$stopped" in
+		0 | 5) ;;
+		*) fail "the service did not stop, so nothing was removed. See: systemctl status $UNIT_NAME" ;;
+		esac
+		run systemctl disable "$UNIT_NAME" 2>/dev/null || true
+	fi
+	# rm removes a symbolic link itself and never what it points to.
+	rm -f -- "$ROOT$ENABLED_LINK" "$ROOT$UNIT_PATH" "$ROOT$BIN_PATH"
+	rm -rf -- "$ROOT$CONFIG_DIR" "$ROOT$STATE_DIR"
+	if has_systemd; then
+		run systemctl daemon-reload
+	fi
+	if id -u "$AGENT_USER" >/dev/null 2>&1; then
+		run userdel "$AGENT_USER"
+	fi
+	# userdel keeps the group where login.defs turns USERGROUPS_ENAB off, and useradd then refuses to add it again.
+	if getent group "$AGENT_USER" >/dev/null 2>&1 && [ -z "$DRY_RUN" ]; then
+		groupdel "$AGENT_USER"
+	fi
+	printf 'The AuditWard agent is removed from this server. AuditWard still lists the host, so remove it there too.\n'
+}
+
+case "$#:${1:-}" in
+0:) ;;
+1:--uninstall)
+	uninstall
+	exit 0
+	;;
+*)
+	printf 'usage: install.sh [--uninstall]\n' >&2
+	exit 2
+	;;
+esac
 
 if [ -n "${AUDITWARD_TOKEN:-}" ]; then
 	fail "AUDITWARD_TOKEN is not read, because ps, the sudo log and shell history keep it. Put the token in a file only root can read and pass AUDITWARD_TOKEN_FILE=<file>, or type it when asked"

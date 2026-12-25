@@ -99,6 +99,37 @@ Flags:
 
 The agent logs to standard error.
 
+## Uninstall
+
+Use the way that matches how you installed the agent. Then remove the host in AuditWard too: open the project's Hosts tab and click Remove host. Uninstalling the agent does not tell AuditWard to do that.
+
+If you used `install.sh`, or installed by hand, run the script again with `--uninstall`. It needs no network:
+
+```
+sudo sh install.sh --uninstall
+```
+
+It stops and disables the service, then removes the unit, `/usr/local/bin/auditward-agent`, `/etc/auditward-agent` (with the enrollment token), `/var/lib/auditward-agent` (with the host's credential) and the system user `auditward-agent`. Parts that are already gone are skipped. An agent you started by hand in a terminal is not a service, so stop it first. The exit status is 0 when the agent is gone, 1 when something failed (if the service does not stop, nothing is removed), 2 for an argument the script does not know, and 3 when the agent came from a package. In that last case the script changes nothing and prints the package command.
+
+For the deb package on Debian and Ubuntu:
+
+```
+sudo apt purge auditward-agent
+```
+
+`apt remove` also stops the agent, but keeps the token and the credential until you purge.
+
+For the rpm package on RHEL, Rocky, Alma and Amazon Linux, `dnf remove` stops the agent and keeps both folders, so delete them yourself:
+
+```
+sudo dnf remove auditward-agent
+sudo rm -rf /etc/auditward-agent /var/lib/auditward-agent
+```
+
+Both packages leave the system user `auditward-agent`, which cannot log in. `sudo userdel auditward-agent` removes it.
+
+To install the agent again later, follow the setup steps above. You need an enrollment token again.
+
 ## Networking
 
 The agent reads `HTTPS_PROXY` and `NO_PROXY` from its environment and trusts the system's certificate store. It does not pin certificates, so a proxy that inspects TLS works as long as its certificate authority is in that store. If `HTTPS_PROXY` is set but is not a valid URL, every request fails with an error that names the setting without repeating its value, rather than going around the proxy. Each request gives up after 60 seconds.
