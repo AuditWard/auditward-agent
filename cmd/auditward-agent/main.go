@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/AuditWard/auditward-agent/internal/admins"
 	"github.com/AuditWard/auditward-agent/internal/client"
 	"github.com/AuditWard/auditward-agent/internal/inventory"
 	"github.com/AuditWard/auditward-agent/internal/rules"
@@ -59,6 +60,15 @@ func run(args []string) int {
 	detector.Switches = detections.Switches
 	detector.Baseline = &client.ListenerFile{Path: filepath.Join(*stateDir, client.ListenerBaselineFile), Log: log}
 	go detector.Run(ctx, log)
+	watch := &admins.Watch{
+		Root: "/", HostMountNS: sockets.HostMountNS, Now: time.Now, Log: log,
+		Store: &client.AdminFile{Path: filepath.Join(*stateDir, client.AdminHistoryFile), Log: log},
+	}
+	watch.Start()
+	observe := func(event sensor.Event) {
+		detector.Observe(event)
+		watch.Observe(event)
+	}
 	agent := &client.Agent{
 		Client:    api,
 		StateDir:  *stateDir,
@@ -70,12 +80,13 @@ func run(args []string) int {
 		Sensor: &sensor.Runtime{
 			Log: log,
 			Exec: &sensor.Exec{
-				Log: log, Now: time.Now, Seen: sensor.NewExecutables(), Observe: detector.Observe, Ports: rules.PoolPorts,
+				Log: log, Now: time.Now, Seen: sensor.NewExecutables(), Observe: observe, Ports: rules.PoolPorts,
 			},
 			Sockets:  sockets,
 			Mappings: &sensor.Mappings{Log: log, Now: time.Now, Loaded: sensor.NewLoadedFiles()},
 		},
 		Detections:       detections,
+		Admins:           watch,
 		DropCapabilities: sensor.DropCapabilities,
 		Log:              log,
 		Sleep:            client.Sleep,
@@ -85,6 +96,7 @@ func run(args []string) int {
 	}
 	log.Info("Starting the AuditWard agent", "version", version)
 	err := agent.Run(ctx)
+	watch.Save()
 	status := client.ExitStatus(err)
 	if status == 1 {
 		log.Error("The agent stopped", "error", err)

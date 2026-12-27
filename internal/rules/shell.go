@@ -54,6 +54,11 @@ var (
 	stdioFDs       = []string{"0", "1"}
 )
 
+// IsShell tells whether a program's file name is a shell's.
+func IsShell(name string) bool {
+	return shellName.MatchString(name)
+}
+
 type listenerOwner struct {
 	path    string
 	mountNS uint32

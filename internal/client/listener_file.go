@@ -50,26 +50,11 @@ func (f *ListenerFile) Load() (rules.ListenerBaseline, bool) {
 	return baseline, true
 }
 
-// load reads the file without following a link and takes it whole or not at all.
+// load takes the file whole or not at all.
 func (f *ListenerFile) load() (rules.ListenerBaseline, error) {
-	file, err := os.OpenFile(f.Path, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	data, err := readStateFile(f.Path, MaxListenerFileBytes)
 	if err != nil {
 		return rules.ListenerBaseline{}, err
-	}
-	defer file.Close()
-	info, err := file.Stat()
-	if err != nil {
-		return rules.ListenerBaseline{}, err
-	}
-	if err := checkStateFile(info, os.Geteuid()); err != nil {
-		return rules.ListenerBaseline{}, err
-	}
-	data, err := io.ReadAll(io.LimitReader(file, MaxListenerFileBytes+1))
-	if err != nil {
-		return rules.ListenerBaseline{}, err
-	}
-	if len(data) > MaxListenerFileBytes {
-		return rules.ListenerBaseline{}, fmt.Errorf("the file is larger than %d bytes", MaxListenerFileBytes)
 	}
 	var content listenerFileContent
 	if err := json.Unmarshal(data, &content); err != nil {
@@ -89,6 +74,30 @@ func (f *ListenerFile) load() (rules.ListenerBaseline, error) {
 		}
 	}
 	return content.ListenerBaseline, nil
+}
+
+// readStateFile reads a file of the agent's own without following a link, up to limit bytes.
+func readStateFile(path string, limit int) ([]byte, error) {
+	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if err := checkStateFile(info, os.Geteuid()); err != nil {
+		return nil, err
+	}
+	data, err := io.ReadAll(io.LimitReader(file, int64(limit)+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > limit {
+		return nil, fmt.Errorf("the file is larger than %d bytes", limit)
+	}
+	return data, nil
 }
 
 // checkStateFile refuses a file the agent's user does not hold alone: not a regular file, owned by another user, or

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/AuditWard/auditward-agent/internal/admins"
 	"github.com/AuditWard/auditward-agent/internal/inventory"
 	"github.com/AuditWard/auditward-agent/internal/rules"
 	"github.com/AuditWard/auditward-agent/internal/sensor"
@@ -37,6 +38,7 @@ const (
 	hostMountNSKey             = "host_mount_ns"
 	windowSecondsKey           = "window_seconds"
 	unavailableRulesKey        = "unavailable_rules"
+	adminsKey                  = "admins"
 )
 
 // optionalRules names the rule that cannot run at all without each optional program group. crypto_miner is not
@@ -124,7 +126,8 @@ type SensorCounters struct {
 // files. MappingIterator says whether the loaded packages include the libraries processes map, and is sent with the
 // sensor. Window is the age of the 7-day window of loaded files, zero until the mapping iterator finished a whole scan;
 // it is sent with the sensor in whole seconds, measured on the monotonic clock so that a wall clock set meanwhile does
-// not age it. Unavailable is sent with the sensor too, and left out when empty.
+// not age it. Unavailable is sent with the sensor too, and left out when empty. Admins is nil when the account files
+// could not be read.
 type RuntimeFacts struct {
 	Unavailable         []UnavailableRule
 	Listening           []ListeningPort
@@ -135,6 +138,7 @@ type RuntimeFacts struct {
 	MappingIterator     bool
 	HostMountNS         uint32
 	Window              time.Duration
+	Admins              *admins.Facts
 }
 
 func family(address netip.Addr) string {
@@ -282,6 +286,9 @@ func fitRuntime(facts RuntimeFacts, budget int) map[string]any {
 	}
 	if facts.HostMountNS != 0 {
 		runtime[hostMountNSKey] = facts.HostMountNS
+	}
+	if facts.Admins != nil {
+		runtime[adminsKey] = facts.Admins
 	}
 	if facts.LoadedPackages != nil {
 		runtime[loadedPackagesKey] = []LoadedPackage{}

@@ -11,6 +11,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/AuditWard/auditward-agent/internal/admins"
 	"github.com/AuditWard/auditward-agent/internal/inventory"
 	"github.com/AuditWard/auditward-agent/internal/sensor"
 )
@@ -74,6 +75,8 @@ type Agent struct {
 	Sensor    Sensor
 	// Detections sends the hits of the rules that run on the sensor's events; without it detection stays off.
 	Detections *Detections
+	// Admins counts the accounts with admin rights; without it the check-in does not mention them.
+	Admins *admins.Watch
 	// DropCapabilities gives up the eBPF capabilities once the sensor is loaded or cannot be; sensor.DropCapabilities.
 	DropCapabilities func() error
 	Log              *slog.Logger
@@ -247,6 +250,9 @@ func (a *Agent) listening(s *session) []ListeningPort {
 
 func (a *Agent) runtimeFacts(ctx context.Context, s *session) RuntimeFacts {
 	facts := RuntimeFacts{Listening: a.listening(s)}
+	if a.Admins != nil {
+		facts.Admins = a.Admins.Facts(s.sensing)
+	}
 	if !s.sensing {
 		return facts
 	}
