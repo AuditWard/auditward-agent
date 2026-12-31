@@ -1,0 +1,10 @@
+version 0.1.0
+afabb9e9f773facfc47d0c04a9d6904fc9be16717b2c1c8785b5c6abb2e264d7  auditward-agent-0.1.0-1.aarch64.rpm
+3a01afcc5904d82e1b778619bedca57c4a0c2e2d5b8b725bc8fffd841224793a  auditward-agent-0.1.0-1.x86_64.rpm
+ef389387bc7adc92f1a9a629c4a66a2e87d0b3907d9eda34fef85a6938f50a68  auditward-agent-0.1.0.cdx.json
+fdc2f64768470e33839eb027173e3bcc4f8cd33f7178a76b0c33905ba38b19aa  auditward-agent-linux-amd64
+082f6cb738ba3a85edb6252119e000b581c448473d711c4991e62b99f427738d  auditward-agent-linux-arm64
+417b9a33b84d0116f47e1a548ac315595c035995c7976c930eeaea6d628b07c7  auditward-agent.service
+3a2fe426bbdbfbdfddb89a2199583ba059778ddd23060221e25d2a7a6dc093ef  auditward-agent_0.1.0_amd64.deb
+a2bd31b64bada89e8559732be4281e0b7119092d5d70bb865c51c12890b990e7  auditward-agent_0.1.0_arm64.deb
+edb36288253a20a6ea8ca3bb92007d87f6fcabd73b7ca30b60ec4e43a75da0d8  install.sh

@@ -1,0 +1,27 @@
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Thu, 31 Dec 2026 18:14:30 +0000
+Label: AuditWard
+Origin: AuditWard
+Suite: stable
+MD5Sum:
+ d6a4315833cec0d611b7f4f5ed1232f8             1580 main/binary-amd64/Packages
+ f4da7a8af849b39f40778821ced0497a              732 main/binary-amd64/Packages.gz
+ 132f87c105d91b9186fa210d448f57b0             1580 main/binary-arm64/Packages
+ d043de692ac671fe87fe13c13aac854b              737 main/binary-arm64/Packages.gz
+SHA1:
+ 82efdc02d3ca25dd6a573ffc37a58c2c89d8567f             1580 main/binary-amd64/Packages
+ e9823e5916aacf14344fcbdb881ef5c516669509              732 main/binary-amd64/Packages.gz
+ 30b38a8f9b0f485cd44213f20aa648d10e3f1e65             1580 main/binary-arm64/Packages
+ 9dcfcbe908e696049a86ffc5d0c0657f8c275128              737 main/binary-arm64/Packages.gz
+SHA256:
+ 3cbf155ffd9fa8d013bfb39294df02b4f8102f05446d9a4c01f228112042f74d             1580 main/binary-amd64/Packages
+ 66d9fbf9addd42190381b00f0edff547aa176cec58e596f4016f8a9ce88fba26              732 main/binary-amd64/Packages.gz
+ 8659a4b6edcbc94d9e3d9d5b42219d2ecfaf202e3e2f01c528d84dfb57347198             1580 main/binary-arm64/Packages
+ b30aaeb81264090d91900446e976a2ac82894931f66756ff400b2ac7de7d7015              737 main/binary-arm64/Packages.gz
+SHA512:
+ 50a4806ff83c4fd730e6b12bc9744f92855ec5efa1f0c5c81a530f390706c273f5e438380059aeec86c54dc9acdbd7f2d88c92c4bf397711476676f5a0477998             1580 main/binary-amd64/Packages
+ 0268c881bd989586cb177b7d050b006068975b15524df0493d1e8d8b7d4c25ddabf161f8bdd627cd746479bdc1dcaa8cf12568a38b79b4a94fda180708614c8c              732 main/binary-amd64/Packages.gz
+ bb790f2f3570f50600e118fa888b00cff999d6b0a4e3580ac0b0d6dc99e15f44afc3afdb650019968ee82dafe05150c3a72c9c4ea2f801bf0ade36c78c68178f             1580 main/binary-arm64/Packages
+ ba06f84a649d84f6df2c66e8e767dde9bf144268c120c87203665e7c75549261fac0a8c1829b2b04bd741b8b5bf28ccf95cd577da48a93575f147d8f9696d253              737 main/binary-arm64/Packages.gz

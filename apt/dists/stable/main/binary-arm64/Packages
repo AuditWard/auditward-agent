@@ -1,0 +1,36 @@
+Package: auditward-agent
+Architecture: arm64
+Version: 0.1.0-1
+Priority: optional
+Section: admin
+Maintainer: AuditWard <noreply@auditward.com>
+Installed-Size: 8460
+Filename: pool/auditward-agent_0.1.0_arm64.deb
+Size: 3433088
+MD5sum: 6c3c4aaa057549f9f8823143bb2f8a0e
+SHA1: 8e85c8a8e2478a8ce2af1b4304b7ce507b95a225
+SHA256: a2bd31b64bada89e8559732be4281e0b7119092d5d70bb865c51c12890b990e7
+SHA512: 686a3ecfee0b0336ecc2f13cbe38889b2b774f4915b8bc693fa1fdeef328f4007c4887558f2e7f6e396f2ebad07aa3f6d1d757b9b7dba14d4c6e893e16a4308d
+Homepage: https://github.com/AuditWard/auditward-agent
+Description: AuditWard host agent.
+ Reports the server's installed packages and listening services to AuditWard and watches for a few attacker
+ behaviors with eBPF. It reads only and changes nothing on the host.
+
+Package: auditward-agent
+Architecture: arm64
+Version: 0.2.0-1
+Priority: optional
+Section: admin
+Maintainer: AuditWard <noreply@auditward.com>
+Installed-Size: 8588
+Filename: pool/auditward-agent_0.2.0_arm64.deb
+Size: 3453710
+MD5sum: 626466c16ff2ae8cdba5828192502b73
+SHA1: 914288a1791e4d416cf28d384c7ece02b0032d82
+SHA256: cab85670c92e3079ec9ef4bb33566fedf4d59872f45b324d7b69f93d73cfa2bc
+SHA512: 27bead9763e17b0dda43bee0ce910888c2486c9e32f6de25c9b74891429feed3b1ecabb9fc9d441ccb92ca6a20e04ee922a2e67e4b7bf65b73676753ede2a44b
+Homepage: https://github.com/AuditWard/auditward-agent
+Description: AuditWard host agent.
+ Reports the server's installed packages and listening services to AuditWard and watches for a few attacker
+ behaviors with eBPF. It reads only and changes nothing on the host.
+
