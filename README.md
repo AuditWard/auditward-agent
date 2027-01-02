@@ -24,6 +24,7 @@ Or take the files yourself:
 | deb and rpm | on the [release page](https://github.com/AuditWard/auditward-agent/releases/latest) |
 | apt | `https://auditward.github.io/auditward-agent/apt`, suite `stable`, component `main` |
 | yum | `https://auditward.github.io/auditward-agent/yum/x86_64` or `/yum/aarch64` |
+| Signing key | `https://auditward.github.io/auditward-agent/auditward-agent.asc` |
 
 A package doesn't start the agent by itself. [Setup](docs/setup.md#with-a-package) has the two steps left.
 
